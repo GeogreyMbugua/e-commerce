@@ -1,0 +1,8 @@
+[phases.install]
+cmds = ["pnpm install --frozen-lockfile"]
+
+[phases.build]
+cmds = ["pnpm api:generate", "pnpm api:build"]
+
+[start]
+cmd = "cd apps/api && node dist/main.js"
