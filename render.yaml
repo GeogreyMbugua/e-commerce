@@ -38,11 +38,11 @@ services:
           type: keyvalue
           property: connectionString
       - key: CORS_ORIGIN
-        value: https://geogreymbugua.github.io
+        value: https://254vintageaudio.com
       - key: STOREFRONT_URL
-        value: https://geogreymbugua.github.io
+        value: https://254vintageaudio.com
       - key: STOREFRONT_BASE_PATH
-        value: /e-commerce
+        value: ""
       - key: SMTP_FROM
         value: AudioVintage <orders@audiovintage.com>
       - key: STRIPE_SECRET_KEY
