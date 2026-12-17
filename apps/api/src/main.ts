@@ -25,20 +25,29 @@ async function bootstrap() {
   const apiPrefix = config.get('API_PREFIX', { infer: true });
   app.setGlobalPrefix(apiPrefix);
 
-  const corsOrigin = config.get('CORS_ORIGIN', { infer: true });
+  const corsOrigin =
+    config.get('CORS_ORIGIN', { infer: true }) ||
+    config.get('STOREFRONT_URL', { infer: true });
   if (corsOrigin) {
-    app.enableCors({
-      origin: corsOrigin.split(',').map((origin) => origin.trim()),
-      credentials: true,
-      allowedHeaders: [
-        'Content-Type',
-        'Authorization',
-        'X-Cart-Token',
-        'X-Checkout-Session-Token',
-        'X-Order-Access-Token',
-        'Idempotency-Key',
-      ],
-    });
+    const origins = corsOrigin
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean);
+
+    if (origins.length > 0) {
+      app.enableCors({
+        origin: origins,
+        credentials: true,
+        allowedHeaders: [
+          'Content-Type',
+          'Authorization',
+          'X-Cart-Token',
+          'X-Checkout-Session-Token',
+          'X-Order-Access-Token',
+          'Idempotency-Key',
+        ],
+      });
+    }
   }
 
   if (config.get('NODE_ENV', { infer: true }) !== 'production') {
@@ -55,7 +64,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   const port = config.get('PORT', { infer: true });
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 }
 
 await bootstrap();

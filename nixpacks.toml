@@ -5,4 +5,4 @@ cmds = ["pnpm install --frozen-lockfile"]
 cmds = ["pnpm api:generate", "pnpm api:build"]
 
 [start]
-cmd = "cd apps/api && node dist/main.js"
+cmd = "pnpm api:migrate:deploy && cd apps/api && node dist/main.js"

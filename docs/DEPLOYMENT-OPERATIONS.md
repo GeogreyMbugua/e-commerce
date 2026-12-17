@@ -143,13 +143,17 @@ Production auth uses Clerk session JWTs (Bearer) verified by the Nest API.
 - Prefer hash routing on the static storefront (`SignIn` / `SignUp` use
   `routing="hash"`).
 
-**Render (API)**
+**API hosting (Railway / Render)**
 
 - `CLERK_SECRET_KEY` — required for Clerk JWT verification
 - `CLERK_PUBLISHABLE_KEY` — optional companion for Backend SDK user lookups
 - `CLERK_AUTHORIZED_PARTIES` — optional comma-separated origins for JWT `azp`
-  checks (e.g. `https://<org>.github.io`)
+  checks (e.g. `https://254vintageaudio.com`)
 - `STOREFRONT_URL` — storefront origin for links/CORS-related config
+- `CORS_ORIGIN` — comma-separated browser origins allowed by the API. Set this
+  to `https://254vintageaudio.com` (and `https://www.254vintageaudio.com` only
+  if that hostname serves the storefront). If omitted, the API uses
+  `STOREFRONT_URL` as its single allowed origin.
 - `ADMIN_EMAILS` — comma-separated emails that receive `ADMIN` role after
   Clerk sign-in
 - Leave `ALLOW_DEV_AUTH` false once Clerk is live
@@ -157,7 +161,21 @@ Production auth uses Clerk session JWTs (Bearer) verified by the Nest API.
 **GitHub Pages (storefront build vars)**
 
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` — set on the `github-pages` environment
+  to the Clerk **production** (`pk_live_…`) publishable key
 - `NEXT_PUBLIC_API_URL` — production API base including `/api/v1`
+
+The Clerk publishable key is embedded in the static build, so changing it
+requires rebuilding and redeploying the storefront. Keep the matching
+production `CLERK_SECRET_KEY` (`sk_live_…`) in the API host only; never expose
+it as a `NEXT_PUBLIC_*` variable.
+
+For Railway, verify the API service is running and responds successfully at
+`https://api.254vintageaudio.com/api/v1/health/live` before investigating
+browser CORS errors. A Railway `502 Application failed to respond` means the
+service is not responding at all; inspect the deployment/runtime logs and
+configured start command/port first. Once the API responds, verify its response
+includes `Access-Control-Allow-Origin: https://254vintageaudio.com` when sent
+an `Origin: https://254vintageaudio.com` request.
 
 **Fallback**
 
