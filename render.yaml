@@ -29,9 +29,7 @@ services:
       - key: API_PREFIX
         value: api/v1
       - key: DATABASE_URL
-        fromDatabase:
-          name: audiovintage-db
-          property: connectionString
+        sync: false
       - key: REDIS_URL
         fromService:
           name: audiovintage-redis
@@ -84,10 +82,3 @@ services:
     plan: starter
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
-
-databases:
-  - name: audiovintage-db
-    region: oregon
-    plan: basic-256mb
-    databaseName: audiovintage
-    user: audiovintage
