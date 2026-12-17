@@ -1,88 +1,100 @@
 "use client";
 
 import Image from "@/components/Common/BrandedImage";
+import { useEffect, useState } from "react";
 
 const PreLoader = () => {
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    // Auto-dismiss after 1.5s (within 1.2s–1.8s guardrail)
+    const timer = setTimeout(() => setDismissed(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (dismissed) return null;
+
   return (
-    <div className="fixed inset-0 z-[999999] flex min-h-screen w-screen items-center justify-center overflow-hidden bg-brand-cream">
-      {/* Ambient background glow */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-gold/10 blur-3xl" />
-
+    <div className="splash-bg fixed inset-0 z-[999999] flex min-h-dvh w-screen items-center justify-center overflow-hidden">
       <div className="relative flex flex-col items-center">
-        {/* Audio / vinyl ring */}
-        <div className="relative flex h-56 w-56 items-center justify-center">
-          {/* Outer rotating ring */}
-          <div
-            className="
-              absolute inset-2
-              rounded-full
-              border border-brand-rust/20
-              animate-[spin_8s_linear_infinite]
-            "
-          />
+        {/* Hero Centerpiece — Logo framed by proportional turntable platter rings */}
+        <div className="relative flex flex-col items-center">
+          {/* Platter rings: w-56 h-56 mobile, md:w-64 md:h-64 desktop */}
+          <div className="relative flex h-56 w-56 md:h-64 md:w-64 items-center justify-center">
+            {/* 1. Outer subtle solid groove (border-brand-charcoal/15) */}
+            <div className="absolute inset-0 rounded-full border border-brand-charcoal/15" aria-hidden="true" />
 
-          {/* Dashed inner groove */}
-          <div
-            className="
-              absolute inset-6
-              rounded-full
-              border border-dashed border-brand-gold/35
-              animate-[spin_12s_linear_infinite_reverse]
-            "
-          />
+            {/* 2. Slowly rotating dashed cue-track ring (border-dashed border-brand-charcoal/25, spin 40s) */}
+            <div
+              className="absolute inset-4 rounded-full border-2 border-dashed border-brand-charcoal/25 animate-[spin_40s_linear_infinite]"
+              aria-hidden="true"
+            />
 
-          {/* Audio-wave decorative arcs */}
-          <div className="absolute inset-10 rounded-full border border-brand-teal/15" />
+            {/* 3. Crisp inner accent ring (border-brand-red/35) hugging the logo */}
+            <div className="absolute inset-6 rounded-full border border-brand-red/35" aria-hidden="true" />
 
-          {/* Soft glow */}
-          <div
-            className="
-              absolute inset-12
-              rounded-full
-              bg-brand-gold/10
-              blur-2xl
-              animate-pulse
-            "
-          />
+            {/* Logo — smaller: w-28 (112px) mobile, md:w-36 (144px) desktop */}
+            <div className="relative z-10 w-28 md:w-36 aspect-square animate-[logoRise_1s_cubic-bezier(0.22,1,0.36,1)_both]">
+              <Image
+                src="/images/logo/vintage-one.png"
+                alt="AudioVintage"
+                fill
+                priority
+                sizes="(max-width: 767px) 112px, 144px"
+                className="object-contain"
+              />
+            </div>
+          </div>
 
-          {/* Logo */}
-          <div className="relative z-10 h-[150px] w-[200px] animate-pulse">
-            <Image
-              src="/images/logo/vintage.png"
-              alt="Vintage Audio"
-              fill
-              priority
-              sizes="200px"
-              className="object-contain"
+          {/* 5-Color Logo Equalizer */}
+          <div className="mt-5 flex h-10 items-end justify-center gap-1">
+            <span
+              className="equalizer-bar h-full w-1 rounded-t bg-brand-red"
+              style={{ animationDelay: "0ms" }}
+              aria-hidden="true"
+            />
+            <span
+              className="equalizer-bar h-full w-1 rounded-t bg-brand-amber"
+              style={{ animationDelay: "100ms" }}
+              aria-hidden="true"
+            />
+            <span
+              className="equalizer-bar h-full w-1 rounded-t bg-brand-gold"
+              style={{ animationDelay: "200ms" }}
+              aria-hidden="true"
+            />
+            <span
+              className="equalizer-bar h-full w-1 rounded-t bg-brand-green"
+              style={{ animationDelay: "300ms" }}
+              aria-hidden="true"
+            />
+            <span
+              className="equalizer-bar h-full w-1 rounded-t bg-brand-blue"
+              style={{ animationDelay: "400ms" }}
+              aria-hidden="true"
             />
           </div>
         </div>
 
-        {/* Equalizer */}
-        <div className="mt-2 flex h-8 items-end justify-center gap-1.5">
-          <span className="h-2 w-1 animate-pulse rounded-full bg-brand-rust" />
-          <span className="h-4 w-1 animate-pulse rounded-full bg-brand-gold [animation-delay:100ms]" />
-          <span className="h-7 w-1 animate-pulse rounded-full bg-brand-teal [animation-delay:200ms]" />
-          <span className="h-3 w-1 animate-pulse rounded-full bg-brand-rust [animation-delay:150ms]" />
-          <span className="h-6 w-1 animate-pulse rounded-full bg-brand-gold [animation-delay:50ms]" />
-          <span className="h-4 w-1 animate-pulse rounded-full bg-brand-teal [animation-delay:250ms]" />
-          <span className="h-5 w-1 animate-pulse rounded-full bg-brand-rust [animation-delay:120ms]" />
-        </div>
+        {/* Keyframes */}
+        <style jsx global>{`
+          @keyframes logoRise {
+            from {
+              opacity: 0;
+              transform: translateY(20px) scale(0.95);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0) scale(1);
+            }
+          }
 
-        {/* Loading label */}
-        <div className="mt-5 flex items-center gap-2">
-          <span className="text-[10px] font-medium uppercase tracking-[0.35em] text-brand-ink/50">
-            Tuning In
-          </span>
-
-          <span className="flex gap-1">
-            <span className="h-1 w-1 animate-pulse rounded-full bg-brand-rust" />
-            <span className="h-1 w-1 animate-pulse rounded-full bg-brand-gold [animation-delay:150ms]" />
-            <span className="h-1 w-1 animate-pulse rounded-full bg-brand-teal [animation-delay:300ms]" />
-          </span>
-        </div>
+          @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+        `}</style>
       </div>
-
     </div>
   );
 };
