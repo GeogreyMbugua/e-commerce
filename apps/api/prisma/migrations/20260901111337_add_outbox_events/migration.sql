@@ -1,8 +1,12 @@
 -- CreateEnum
-CREATE TYPE "OutboxEventStatus" AS ENUM ('PENDING', 'COMPLETED', 'FAILED');
+DO $$ BEGIN
+  CREATE TYPE "OutboxEventStatus" AS ENUM ('PENDING', 'COMPLETED', 'FAILED');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- CreateTable
-CREATE TABLE "OutboxEvent" (
+CREATE TABLE IF NOT EXISTS "OutboxEvent" (
     "id" TEXT NOT NULL,
     "eventName" TEXT NOT NULL,
     "aggregateId" TEXT NOT NULL,
@@ -17,7 +21,7 @@ CREATE TABLE "OutboxEvent" (
 );
 
 -- CreateIndex
-CREATE INDEX "OutboxEvent_status_createdAt_idx" ON "OutboxEvent"("status", "createdAt");
+CREATE INDEX IF NOT EXISTS "OutboxEvent_status_createdAt_idx" ON "OutboxEvent"("status", "createdAt");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "OutboxEvent_eventName_aggregateId_key" ON "OutboxEvent"("eventName", "aggregateId");
+CREATE UNIQUE INDEX IF NOT EXISTS "OutboxEvent_eventName_aggregateId_key" ON "OutboxEvent"("eventName", "aggregateId");

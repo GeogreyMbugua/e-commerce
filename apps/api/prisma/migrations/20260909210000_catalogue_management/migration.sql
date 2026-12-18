@@ -1,26 +1,30 @@
 -- CreateEnum
-CREATE TYPE "CustomerRole" AS ENUM ('CUSTOMER', 'ADMIN');
+DO $$ BEGIN
+  CREATE TYPE "CustomerRole" AS ENUM ('CUSTOMER', 'ADMIN');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- AlterEnum
-ALTER TYPE "ProductStatus" ADD VALUE 'UNAVAILABLE';
-ALTER TYPE "ProductStatus" ADD VALUE 'SOLD';
+ALTER TYPE "ProductStatus" ADD VALUE IF NOT EXISTS 'UNAVAILABLE';
+ALTER TYPE "ProductStatus" ADD VALUE IF NOT EXISTS 'SOLD';
 
 -- AlterTable Category
-ALTER TABLE "Category" ADD COLUMN "isActive" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "Category" ADD COLUMN IF NOT EXISTS "isActive" BOOLEAN NOT NULL DEFAULT true;
 
 -- AlterTable Product
-ALTER TABLE "Product" ADD COLUMN "sku" TEXT,
-ADD COLUMN "brand" TEXT,
-ADD COLUMN "model" TEXT,
-ADD COLUMN "shortDescription" TEXT,
-ADD COLUMN "isFeatured" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "sku" TEXT,
+ADD COLUMN IF NOT EXISTS "brand" TEXT,
+ADD COLUMN IF NOT EXISTS "model" TEXT,
+ADD COLUMN IF NOT EXISTS "shortDescription" TEXT,
+ADD COLUMN IF NOT EXISTS "isFeatured" BOOLEAN NOT NULL DEFAULT false;
 
 -- AlterTable Customer
-ALTER TABLE "Customer" ADD COLUMN "role" "CustomerRole" NOT NULL DEFAULT 'CUSTOMER';
+ALTER TABLE "Customer" ADD COLUMN IF NOT EXISTS "role" "CustomerRole" NOT NULL DEFAULT 'CUSTOMER';
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Product_sku_key" ON "Product"("sku");
-CREATE INDEX "Category_isActive_name_idx" ON "Category"("isActive", "name");
-CREATE INDEX "Product_isFeatured_status_createdAt_idx" ON "Product"("isFeatured", "status", "createdAt");
-CREATE INDEX "Product_brand_idx" ON "Product"("brand");
-CREATE INDEX "Customer_role_idx" ON "Customer"("role");
+CREATE UNIQUE INDEX IF NOT EXISTS "Product_sku_key" ON "Product"("sku");
+CREATE INDEX IF NOT EXISTS "Category_isActive_name_idx" ON "Category"("isActive", "name");
+CREATE INDEX IF NOT EXISTS "Product_isFeatured_status_createdAt_idx" ON "Product"("isFeatured", "status", "createdAt");
+CREATE INDEX IF NOT EXISTS "Product_brand_idx" ON "Product"("brand");
+CREATE INDEX IF NOT EXISTS "Customer_role_idx" ON "Customer"("role");

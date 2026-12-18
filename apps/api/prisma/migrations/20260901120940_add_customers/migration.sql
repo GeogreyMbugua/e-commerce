@@ -1,8 +1,12 @@
 -- CreateEnum
-CREATE TYPE "AddressType" AS ENUM ('SHIPPING', 'BILLING');
+DO $$ BEGIN
+  CREATE TYPE "AddressType" AS ENUM ('SHIPPING', 'BILLING');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- CreateTable
-CREATE TABLE "Customer" (
+CREATE TABLE IF NOT EXISTS "Customer" (
     "id" TEXT NOT NULL,
     "oidcSubject" TEXT NOT NULL,
     "oidcIssuer" TEXT NOT NULL,
@@ -18,7 +22,7 @@ CREATE TABLE "Customer" (
 );
 
 -- CreateTable
-CREATE TABLE "CustomerAddress" (
+CREATE TABLE IF NOT EXISTS "CustomerAddress" (
     "id" TEXT NOT NULL,
     "customerId" TEXT NOT NULL,
     "label" TEXT,
@@ -39,37 +43,47 @@ CREATE TABLE "CustomerAddress" (
 );
 
 -- AlterTable
-ALTER TABLE "Cart" ADD COLUMN "customerId" TEXT;
+ALTER TABLE "Cart" ADD COLUMN IF NOT EXISTS "customerId" TEXT;
 
 -- AlterTable
-ALTER TABLE "Order" ADD COLUMN "customerId" TEXT;
+ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "customerId" TEXT;
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Customer_oidcSubject_key" ON "Customer"("oidcSubject");
+CREATE UNIQUE INDEX IF NOT EXISTS "Customer_oidcSubject_key" ON "Customer"("oidcSubject");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Customer_email_key" ON "Customer"("email");
+CREATE UNIQUE INDEX IF NOT EXISTS "Customer_email_key" ON "Customer"("email");
 
 -- CreateIndex
-CREATE INDEX "Customer_email_idx" ON "Customer"("email");
+CREATE INDEX IF NOT EXISTS "Customer_email_idx" ON "Customer"("email");
 
 -- CreateIndex
-CREATE INDEX "CustomerAddress_customerId_type_idx" ON "CustomerAddress"("customerId", "type");
+CREATE INDEX IF NOT EXISTS "CustomerAddress_customerId_type_idx" ON "CustomerAddress"("customerId", "type");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Cart_customerId_key" ON "Cart"("customerId");
+CREATE UNIQUE INDEX IF NOT EXISTS "Cart_customerId_key" ON "Cart"("customerId");
 
 -- CreateIndex
-CREATE INDEX "Cart_customerId_idx" ON "Cart"("customerId");
+CREATE INDEX IF NOT EXISTS "Cart_customerId_idx" ON "Cart"("customerId");
 
 -- CreateIndex
-CREATE INDEX "Order_customerId_createdAt_idx" ON "Order"("customerId", "createdAt");
+CREATE INDEX IF NOT EXISTS "Order_customerId_createdAt_idx" ON "Order"("customerId", "createdAt");
 
 -- AddForeignKey
-ALTER TABLE "Cart" ADD CONSTRAINT "Cart_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "Cart" ADD CONSTRAINT "Cart_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
--- AddForeignKey
-ALTER TABLE "Order" ADD CONSTRAINT "Order_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "Order" ADD CONSTRAINT "Order_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
--- AddForeignKey
-ALTER TABLE "CustomerAddress" ADD CONSTRAINT "CustomerAddress_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "CustomerAddress" ADD CONSTRAINT "CustomerAddress_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
