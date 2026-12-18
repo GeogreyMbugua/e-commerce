@@ -16,7 +16,7 @@ services:
       pnpm install --frozen-lockfile --filter "./apps/api" &&
       pnpm api:generate &&
       pnpm api:build
-    startCommand: cd apps/api && npx prisma migrate deploy && npx prisma db seed && node dist/main.js
+    startCommand: bash apps/api/scripts/render-start.sh
     healthCheckPath: /api/v1/health/ready
     autoDeploy: true
     envVars:
