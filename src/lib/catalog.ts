@@ -24,37 +24,60 @@ const buildUrl = (path: string, params?: Record<string, string | number | undefi
 };
 
 async function catalogFetch<T>(url: string): Promise<T> {
-  const response = await fetch(url, {
-    headers: {
-      Accept: "application/json",
-    },
-    cache: "no-store",
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12_000);
 
-  if (!response.ok) {
-    throw new Error(`Catalog request failed with status ${response.status}`);
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+      },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`Catalog request failed with status ${response.status}`);
+    }
+
+    return await (response.json() as Promise<T>);
+  } finally {
+    clearTimeout(timeout);
   }
-
-  return response.json() as Promise<T>;
 }
+
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const categoryCache: { value?: CatalogCategory[]; expiresAt: number } = {
+  expiresAt: 0,
+};
+const productCache = new Map<
+  string,
+  { value: CatalogProductsResponse; expiresAt: number }
+>();
 
 export async function fetchProducts(
   params: CatalogListParams = {},
 ): Promise<CatalogProductsResponse> {
-  return catalogFetch<CatalogProductsResponse>(
-    buildUrl("/products", {
-      search: params.search,
-      category: params.category,
-      brand: params.brand,
-      featured:
-        params.featured === undefined ? undefined : String(params.featured),
-      minPriceMinor: params.minPriceMinor,
-      maxPriceMinor: params.maxPriceMinor,
-      sort: params.sort ?? "newest",
-      cursor: params.cursor,
-      limit: params.limit ?? 20,
-    }),
-  );
+  const url = buildUrl("/products", {
+    search: params.search,
+    category: params.category,
+    brand: params.brand,
+    featured:
+      params.featured === undefined ? undefined : String(params.featured),
+    minPriceMinor: params.minPriceMinor,
+    maxPriceMinor: params.maxPriceMinor,
+    sort: params.sort ?? "newest",
+    cursor: params.cursor,
+    limit: params.limit ?? 20,
+  });
+  const cached = productCache.get(url);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
+
+  const value = await catalogFetch<CatalogProductsResponse>(url);
+  productCache.set(url, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+  return value;
 }
 
 export async function fetchProductBySlug(
@@ -110,5 +133,12 @@ export async function fetchProductSlugs(): Promise<Array<{ slug: string }>> {
 }
 
 export async function fetchCategories(): Promise<CatalogCategory[]> {
-  return catalogFetch<CatalogCategory[]>(buildUrl("/categories"));
+  if (categoryCache.expiresAt > Date.now() && categoryCache.value) {
+    return categoryCache.value;
+  }
+
+  const value = await catalogFetch<CatalogCategory[]>(buildUrl("/categories"));
+  categoryCache.value = value;
+  categoryCache.expiresAt = Date.now() + CACHE_TTL_MS;
+  return value;
 }

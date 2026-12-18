@@ -1,5 +1,4 @@
 "use client";
-import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import "../css/euclid-circular-a-font.css";
 import "../css/style.css";
@@ -16,7 +15,6 @@ import { PreviewSliderProvider } from "../context/PreviewSliderContext";
 import PreviewSliderModal from "@/components/Common/PreviewSlider";
 
 import ScrollToTop from "@/components/Common/ScrollToTop";
-import PreLoader from "@/components/Common/PreLoader";
 import CartHydrator from "@/components/Cart/CartHydrator";
 import MobileBottomNav from "@/components/Store/MobileBottomNav";
 import WhatsAppButton from "@/components/Common/WhatsAppButton";
@@ -28,15 +26,10 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [loading, setLoading] = useState<boolean>(true);
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin") ?? false;
   const isAuthSurface = pathname === "/signin" || pathname === "/signup";
   const useFocusedShell = isAdmin || isAuthSurface;
-
-  useEffect(() => {
-    setTimeout(() => setLoading(false), 1000);
-  }, []);
 
   return (
     <html lang="en" suppressHydrationWarning={true}>
@@ -48,41 +41,35 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {loading ? (
-          <PreLoader />
-        ) : (
-          <>
-            <ReduxProvider>
-              <AuthProvider>
-                <CartHydrator />
-                <CartModalProvider>
-                  <ModalProvider>
-                    <PreviewSliderProvider>
-                      {useFocusedShell ? (
-                        children
-                      ) : (
-                        <>
-                          <Header />
-                          <div className="pb-20 lg:pb-0">
-                            {children}
-                            <Footer />
-                          </div>
+        <ReduxProvider>
+          <AuthProvider>
+            <CartHydrator />
+            <CartModalProvider>
+              <ModalProvider>
+                <PreviewSliderProvider>
+                  {useFocusedShell ? (
+                    children
+                  ) : (
+                    <>
+                      <Header />
+                      <div className="pb-20 lg:pb-0">
+                        {children}
+                        <Footer />
+                      </div>
 
-                          <QuickViewModal />
-                          <CartSidebarModal />
-                          <PreviewSliderModal />
-                          <MobileBottomNav />
-                          <WhatsAppButton />
-                        </>
-                      )}
-                    </PreviewSliderProvider>
-                  </ModalProvider>
-                </CartModalProvider>
-              </AuthProvider>
-            </ReduxProvider>
-            {!useFocusedShell ? <ScrollToTop /> : null}
-          </>
-        )}
+                      <QuickViewModal />
+                      <CartSidebarModal />
+                      <PreviewSliderModal />
+                      <MobileBottomNav />
+                      <WhatsAppButton />
+                    </>
+                  )}
+                </PreviewSliderProvider>
+              </ModalProvider>
+            </CartModalProvider>
+          </AuthProvider>
+        </ReduxProvider>
+        {!useFocusedShell ? <ScrollToTop /> : null}
       </body>
     </html>
   );

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import OrderConfirmationView from "@/components/Order/OrderConfirmationView";
 import { Metadata } from "next";
 
@@ -10,7 +10,15 @@ export const metadata: Metadata = {
 const OrderConfirmationPage = () => {
   return (
     <main>
-      <OrderConfirmationView />
+      <Suspense
+        fallback={
+          <div className="px-4 py-20 text-center text-sm text-brand-ink/70">
+            Loading order confirmation…
+          </div>
+        }
+      >
+        <OrderConfirmationView />
+      </Suspense>
     </main>
   );
 };

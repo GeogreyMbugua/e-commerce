@@ -1,17 +1,12 @@
-import ShopWithSidebar from "@/components/ShopWithSidebar";
+import Home from "@/components/Home";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Shop AudioVintage",
+  title: "AudioVintage | Curated Vintage Audio & Physical Media",
   description:
-    "Browse curated vintage audio equipment and physical media from AudioVintage.",
-  // other metadata
+    "Discover carefully selected vintage audio equipment and physical media from AudioVintage.",
 };
 
 export default function HomePage() {
-  return (
-    <main>
-      <ShopWithSidebar />
-    </main>
-  );
+  return <Home />;
 }

@@ -57,7 +57,16 @@ const NewArrival = () => {
         {loading && <ProductGridSkeleton rail />}
 
         {!loading && error && (
-          <p className="text-sm text-brand-ink/70">{error}</p>
+          <div className="border border-brand-ink/10 bg-white/60 px-5 py-8 text-center">
+            <p className="text-sm text-brand-ink/75">{error}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-4 border border-brand-rust px-4 py-2 text-sm font-medium text-brand-rust hover:bg-brand-rust hover:text-white"
+            >
+              Try again
+            </button>
+          </div>
         )}
 
         {!loading && !error && (
