@@ -11,13 +11,13 @@ const BrandStory = () => {
             aria-hidden="true"
           />
           <div className="relative">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-rust">
+            <p className="mb-2 type-label text-brand-rust">
               About AudioVintage
             </p>
-            <h2 className="mb-3 max-w-2xl text-xl font-semibold text-brand-ink sm:text-2xl">
+            <h2 className="type-section mb-3 max-w-2xl text-brand-ink">
               Curated vintage audio, tested and ready to play
             </h2>
-            <p className="mb-6 max-w-2xl text-sm leading-relaxed text-brand-ink/75 sm:text-base">
+            <p className="type-body mb-6 max-w-2xl text-brand-ink/75">
               We source amplifiers, turntables, speakers, and physical media with care —
               restoring what needs attention and listing each piece with honest condition
               notes so you can shop with confidence.

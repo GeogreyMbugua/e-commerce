@@ -9,6 +9,7 @@ export type Product = {
   conditionGrade?: string;
   categorySlug?: string;
   categoryName?: string;
+  brand?: string | null;
   primaryImageUrl?: string;
   imageAlt?: string;
   imgs?: {

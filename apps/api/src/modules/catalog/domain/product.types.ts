@@ -11,6 +11,7 @@ export type ProductCategorySummary = {
 export type ProductSummary = {
   slug: string;
   title: string;
+  brand: string | null;
   priceMinor: number;
   compareAtMinor: number | null;
   currency: string;
@@ -38,6 +39,7 @@ export type ProductDetail = ProductSummary & {
 export type ListProductsQuery = {
   search?: string;
   category?: string;
+  brand?: string;
   featured?: boolean;
   minPriceMinor?: number;
   maxPriceMinor?: number;

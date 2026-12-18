@@ -16,7 +16,7 @@ services:
       pnpm install --frozen-lockfile --filter "./apps/api" &&
       pnpm api:generate &&
       pnpm api:build
-    startCommand: cd apps/api && npx prisma migrate deploy && node dist/main.js
+    startCommand: cd apps/api && npx prisma migrate deploy && npx prisma db seed && node dist/main.js
     healthCheckPath: /api/v1/health/ready
     autoDeploy: true
     envVars:
@@ -36,7 +36,7 @@ services:
           type: keyvalue
           property: connectionString
       - key: CORS_ORIGIN
-        value: https://254vintageaudio.com
+        value: https://254vintageaudio.com,https://www.254vintageaudio.com
       - key: STOREFRONT_URL
         value: https://254vintageaudio.com
       - key: STOREFRONT_BASE_PATH

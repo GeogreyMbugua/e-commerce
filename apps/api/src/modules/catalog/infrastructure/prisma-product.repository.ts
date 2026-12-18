@@ -22,7 +22,7 @@ type ProductWithRelations = Prisma.ProductGetPayload<{
 const publishedProductWhere = (
   query: Pick<
     ListProductsQuery,
-    'search' | 'category' | 'featured' | 'minPriceMinor' | 'maxPriceMinor'
+    'search' | 'category' | 'brand' | 'featured' | 'minPriceMinor' | 'maxPriceMinor'
   >,
 ): Prisma.ProductWhereInput => ({
   status: 'ACTIVE',
@@ -31,6 +31,14 @@ const publishedProductWhere = (
     ? {
         category: {
           slug: query.category,
+        },
+      }
+    : {}),
+  ...(query.brand
+    ? {
+        brand: {
+          equals: query.brand,
+          mode: 'insensitive',
         },
       }
     : {}),
@@ -112,6 +120,7 @@ const toSummary = (product: ProductWithRelations): ProductSummary => {
   return {
     slug: product.slug,
     title: product.title,
+    brand: product.brand,
     priceMinor: product.priceMinor,
     compareAtMinor: product.compareAtMinor,
     currency: product.currency,

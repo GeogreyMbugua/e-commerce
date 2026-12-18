@@ -26,12 +26,21 @@ const config: Config = {
       transparent: "transparent",
       white: "#FFFFFF",
         brand: {
-          ink: "#25242A",
-          rust: "#B85F2D",
-          gold: "#D2A33A",
-          teal: "#2F8B82",
-          red: "#C94545",
-          cream: "#FBF8F2",
+          // New retro-audio palette from logo
+          canvas: "#FAF7F2",        // Crisp warm alabaster / album-sleeve off-white
+          surface: "#FFFFFF",        // Pure white for high-contrast accents
+          charcoal: "#231F20",       // Deep vinyl charcoal for crisp typography & groove lines
+          muted: "#5C5552",          // Warm slate for secondary metadata
+          red: "#E6332A",            // Headphone crimson — primary accent & active indicator
+          amber: "#F7941D",          // Crest orange — warm radial glow & secondary accent
+          blue: "#1C75BC",           // Signal blue — equalizer spectrum
+          green: "#2BB673",          // Turntable green — equalizer spectrum & live status
+          gold: "#FBB040",           // Warm gold — equalizer spectrum
+          // Legacy aliases (for backward compat)
+          ink: "#231F20",
+          rust: "#E6332A",
+          teal: "#2BB673",
+          cream: "#FAF7F2",
         },
       body: "#6C6F93",
       meta: {
@@ -113,6 +122,13 @@ const config: Config = {
     },
     extend: {
       fontSize: {
+        "display": ["clamp(2.25rem,5vw,4.25rem)", "1.02"],
+        "page": ["clamp(1.875rem,3.5vw,3rem)", "1.08"],
+        "section": ["clamp(1.5rem,2.2vw,2rem)", "1.15"],
+        "subsection": ["clamp(1.125rem,1.5vw,1.375rem)", "1.35"],
+        "body": ["16px", "1.6"],
+        "body-sm": ["14px", "1.55"],
+        "label": ["12px", "1.4"],
         "2xs": ["10px", "17px"],
         "heading-1": ["60px", "72px"],
         "heading-2": ["48px", "64px"],

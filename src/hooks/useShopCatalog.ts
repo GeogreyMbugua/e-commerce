@@ -10,6 +10,7 @@ import type { Product } from "@/types/product";
 export type ShopFilters = {
   search?: string;
   category?: string;
+  brand?: string;
   minPriceMinor?: number;
   maxPriceMinor?: number;
   sort: CatalogSort;
@@ -30,6 +31,7 @@ const parseFilters = (searchParams: URLSearchParams): ShopFilters => {
   return {
     search: searchParams.get("search") || undefined,
     category: searchParams.get("category") || undefined,
+    brand: searchParams.get("brand") || undefined,
     minPriceMinor: parseNumber(searchParams.get("minPriceMinor")),
     maxPriceMinor: parseNumber(searchParams.get("maxPriceMinor")),
     sort:
@@ -48,6 +50,10 @@ const filtersToSearchParams = (filters: ShopFilters) => {
 
   if (filters.category) {
     params.set("category", filters.category);
+  }
+
+  if (filters.brand) {
+    params.set("brand", filters.brand);
   }
 
   if (filters.minPriceMinor !== undefined) {
@@ -73,6 +79,7 @@ export function useShopCatalog() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
+  const [brands, setBrands] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -106,6 +113,23 @@ export function useShopCatalog() {
         if (!cancelled) {
           setCategories([]);
         }
+      });
+
+    fetchProducts({ limit: 50, sort: "newest" })
+      .then((result) => {
+        if (!cancelled) {
+          const uniqueBrands = Array.from(
+            new Set(
+              result.data
+                .map((product) => product.brand?.trim())
+                .filter((brand): brand is string => Boolean(brand)),
+            ),
+          );
+          setBrands(uniqueBrands);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setBrands([]);
       });
 
     return () => {
@@ -147,6 +171,7 @@ export function useShopCatalog() {
   return {
     products,
     categories,
+    brands,
     loading,
     error,
     filters,

@@ -19,13 +19,13 @@ const SectionHeader = ({
     <div className="mb-4 flex items-end justify-between gap-3 sm:mb-6">
       <div>
         {eyebrow ? (
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-rust">
+          <span className="mb-1 block type-label text-brand-rust">
             {eyebrow}
           </span>
         ) : null}
         <h2
           id={id}
-          className="text-lg font-semibold text-brand-ink sm:text-xl xl:text-heading-5"
+          className="type-section text-brand-ink"
         >
           {title}
         </h2>

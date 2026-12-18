@@ -21,16 +21,16 @@ const PreLoader = () => {
         <div className="relative flex flex-col items-center">
           {/* Platter rings: w-56 h-56 mobile, md:w-64 md:h-64 desktop */}
           <div className="relative flex h-56 w-56 md:h-64 md:w-64 items-center justify-center">
-            {/* 1. Outer subtle solid groove (border-brand-charcoal/15) */}
+            {/* 1. Outer subtle solid groove */}
             <div className="absolute inset-0 rounded-full border border-brand-charcoal/15" aria-hidden="true" />
 
-            {/* 2. Slowly rotating dashed cue-track ring (border-dashed border-brand-charcoal/25, spin 40s) */}
+            {/* 2. Slowly rotating dashed cue-track ring */}
             <div
               className="absolute inset-4 rounded-full border-2 border-dashed border-brand-charcoal/25 animate-[spin_40s_linear_infinite]"
               aria-hidden="true"
             />
 
-            {/* 3. Crisp inner accent ring (border-brand-red/35) hugging the logo */}
+            {/* 3. Crisp inner accent ring hugging the logo */}
             <div className="absolute inset-6 rounded-full border border-brand-red/35" aria-hidden="true" />
 
             {/* Logo — smaller: w-28 (112px) mobile, md:w-36 (144px) desktop */}

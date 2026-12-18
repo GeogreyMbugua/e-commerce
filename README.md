@@ -53,13 +53,37 @@ Open [http://localhost:3000](http://localhost:3000) in a browser.
 
 Deployment is automated by [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml). A push to `main` builds the static site and publishes the `out` directory through GitHub Pages.
 
-The repository deployment uses `/e-commerce` as its base path. GitHub repository settings must have Pages configured to use **GitHub Actions** as the source.
+The production deployment is served at `https://254vintageaudio.com` through the
+repository's custom-domain CNAME. GitHub repository settings must have Pages
+configured to use **GitHub Actions** as the source.
 
 To test the Pages build locally:
 
 ```bash
 NEXT_PUBLIC_BASE_PATH=/e-commerce pnpm build
 ```
+
+The custom-domain artifact can be built locally with:
+
+```bash
+NEXT_PUBLIC_BASE_PATH="" pnpm build
+```
+
+### Render API deployment
+
+The [Render Blueprint](render.yaml) creates the NestJS API and Redis service.
+Create or update the API from **New > Blueprint** in the Render dashboard,
+connect this repository, and set these secrets in the `audiovintage-api`
+service:
+
+- `DATABASE_URL` — the Neon PostgreSQL connection string
+- `DEV_JWT_SECRET`
+- Optional payment, email, Clerk, and Cloudinary values
+
+The Blueprint applies Prisma migrations and seeds demo catalog data on startup.
+After the Render service receives a public HTTPS hostname, set the GitHub Pages
+environment variable `NEXT_PUBLIC_API_URL` to `<render-host>/api/v1`, then run
+the **Deploy to GitHub Pages** workflow.
 
 ### Sanity content
 

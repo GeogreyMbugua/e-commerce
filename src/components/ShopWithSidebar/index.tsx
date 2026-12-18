@@ -7,6 +7,7 @@ import CategoryDropdown from "./CategoryDropdown";
 import PriceDropdown from "./PriceDropdown";
 import ShopCatalogResults from "../Shop/ShopCatalogResults";
 import { useShopCatalog } from "@/hooks/useShopCatalog";
+import CategoryScroller from "@/components/Store/CategoryScroller";
 import type { CatalogSort } from "@/types/catalog";
 
 const sortOptions: Array<{ label: string; value: CatalogSort }> = [
@@ -15,24 +16,11 @@ const sortOptions: Array<{ label: string; value: CatalogSort }> = [
   { label: "Price: High to Low", value: "price_desc" },
 ];
 
-const shortCategoryLabel = (name: string) => {
-  const map: Record<string, string> = {
-    Speakers: "Speakers",
-    Turntables: "Turntables",
-    "Amplifiers & Receivers": "Amps",
-    "Vinyl Records": "Vinyl",
-    CDs: "CDs",
-    Cassettes: "Cassettes",
-    DVDs: "DVDs",
-    "VHS Tapes": "VHS",
-  };
-  return map[name] ?? name.split(" ")[0];
-};
-
 const ShopWithSidebarContent = () => {
   const {
     products,
     categories,
+    brands,
     loading,
     error,
     filters,
@@ -71,6 +59,7 @@ const ShopWithSidebarContent = () => {
   const hasActiveFilters = Boolean(
     filters.search ||
       filters.category ||
+      filters.brand ||
       filters.minPriceMinor !== undefined ||
       filters.maxPriceMinor !== undefined,
   );
@@ -118,6 +107,27 @@ const ShopWithSidebarContent = () => {
         />
       ) : null}
 
+      {brands.length > 0 ? (
+        <div className="border border-brand-ink/10 bg-white/70 px-4 py-3">
+          <p className="mb-2 text-sm font-medium text-brand-ink">Brand</p>
+          <select
+            value={filters.brand ?? ""}
+            onChange={(event) =>
+              updateFilters({ brand: event.target.value || undefined })
+            }
+            className="w-full border border-brand-ink/15 bg-white px-3 py-2 text-sm text-brand-ink outline-none focus:border-brand-rust"
+            aria-label="Filter by brand"
+          >
+            <option value="">All brands</option>
+            {brands.map((brand) => (
+              <option key={brand} value={brand}>
+                {brand}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
       <PriceDropdown
         minPriceMinor={filters.minPriceMinor}
         maxPriceMinor={filters.maxPriceMinor}
@@ -131,6 +141,51 @@ const ShopWithSidebarContent = () => {
 
   return (
     <>
+      <div className="store-rail">
+        <CategoryScroller />
+      </div>
+
+      {brands.length > 0 ? (
+        <section aria-label="Shop by brand" className="border-b border-brand-ink/10 bg-brand-cream/55">
+          <div className="mx-auto flex w-full max-w-[1170px] items-center gap-4 px-4 py-3 sm:px-8 xl:px-0">
+            <p className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-rust">
+              Shop by brand
+            </p>
+            <div className="no-scrollbar flex gap-2 overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => updateFilters({ brand: undefined })}
+                className={`shrink-0 border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  !filters.brand
+                    ? "border-brand-ink bg-brand-ink text-white"
+                    : "border-brand-ink/15 bg-white text-brand-ink hover:border-brand-rust"
+                }`}
+              >
+                All brands
+              </button>
+              {brands.map((brand) => (
+                <button
+                  key={brand}
+                  type="button"
+                  onClick={() =>
+                    updateFilters({
+                      brand: filters.brand === brand ? undefined : brand,
+                    })
+                  }
+                  className={`shrink-0 border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    filters.brand === brand
+                      ? "border-brand-ink bg-brand-ink text-white"
+                      : "border-brand-ink/15 bg-white text-brand-ink hover:border-brand-rust"
+                  }`}
+                >
+                  {brand}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* Compact shop header */}
       <div className="border-b border-brand-ink/10 bg-brand-cream/50">
         <div className="mx-auto flex w-full max-w-[1170px] items-end justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 xl:px-0">
@@ -146,7 +201,7 @@ const ShopWithSidebarContent = () => {
                 <li className="text-brand-rust">Shop</li>
               </ol>
             </nav>
-            <h1 className="truncate text-lg font-semibold text-brand-ink sm:text-xl lg:text-2xl">
+            <h1 className="type-page truncate text-brand-ink">
               {selectedCategoryName ?? (filters.search ? `“${filters.search}”` : "Shop")}
             </h1>
           </div>
@@ -163,46 +218,11 @@ const ShopWithSidebarContent = () => {
         />
 
         <div className="relative mx-auto w-full max-w-[1170px] px-4 sm:px-8 xl:px-0">
-          {/* Mobile category chips */}
-          <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-0.5 xl:hidden">
-            <button
-              type="button"
-              onClick={() => updateFilters({ category: undefined })}
-              className={`shrink-0 px-3.5 py-2 text-xs font-medium transition-colors ${
-                !filters.category
-                  ? "bg-brand-ink text-brand-cream"
-                  : "bg-white/70 text-brand-ink"
-              }`}
-            >
-              All
-            </button>
-            {categoryOptions.map((category) => (
-              <button
-                key={category.slug}
-                type="button"
-                onClick={() =>
-                  updateFilters({
-                    category:
-                      filters.category === category.slug
-                        ? undefined
-                        : category.slug,
-                  })
-                }
-                className={`shrink-0 px-3.5 py-2 text-xs font-medium transition-colors ${
-                  filters.category === category.slug
-                    ? "bg-brand-ink text-brand-cream"
-                    : "bg-white/70 text-brand-ink"
-                }`}
-              >
-                {shortCategoryLabel(category.name)}
-              </button>
-            ))}
-          </div>
-
           {/* Active filter chips */}
           {(filters.search ||
             filters.minPriceMinor !== undefined ||
-            filters.maxPriceMinor !== undefined) && (
+            filters.maxPriceMinor !== undefined ||
+            filters.brand) && (
             <div className="mb-3 flex flex-wrap items-center gap-2 xl:hidden">
               {filters.search ? (
                 <button
@@ -211,6 +231,16 @@ const ShopWithSidebarContent = () => {
                   className="inline-flex items-center gap-1.5 bg-brand-ink/5 px-2.5 py-1.5 text-xs text-brand-ink"
                 >
                   “{filters.search}”
+                  <span aria-hidden="true">×</span>
+                </button>
+              ) : null}
+              {filters.brand ? (
+                <button
+                  type="button"
+                  onClick={() => updateFilters({ brand: undefined })}
+                  className="inline-flex items-center gap-1.5 bg-brand-ink/5 px-2.5 py-1.5 text-xs text-brand-ink"
+                >
+                  {filters.brand}
                   <span aria-hidden="true">×</span>
                 </button>
               ) : null}
@@ -261,11 +291,11 @@ const ShopWithSidebarContent = () => {
           </div>
 
           <div className="flex gap-7.5">
-            <aside className="hidden w-full max-w-[270px] xl:block">
+            <aside className="hidden w-full max-w-[220px] xl:block">
               <FiltersPanel />
             </aside>
 
-            <div className="w-full xl:max-w-[870px]">
+            <div className="w-full xl:max-w-[922px]">
               {/* Desktop toolbar */}
               <div className="mb-5 hidden items-center justify-between gap-4 border-b border-brand-ink/10 pb-4 xl:flex">
                 <div className="flex items-center gap-4">
@@ -321,7 +351,7 @@ const ShopWithSidebarContent = () => {
                 productStyle={productStyle}
                 loading={loading}
                 error={error}
-                gridClassName="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-3"
+                gridClassName="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-3 xl:grid-cols-4"
               />
             </div>
           </div>

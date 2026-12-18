@@ -25,18 +25,6 @@ const navItems = [
     ),
   },
   {
-    id: "listening-room",
-    label: "Listening Room",
-    href: "/blogs/blog-grid",
-    match: (pathname: string) => pathname.startsWith("/blogs"),
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M5 18.5V6.75a1.75 1.75 0 0 1 2.5-1.58l9 4.25A1.75 1.75 0 0 1 17.5 11v7.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M5 18.5a3 3 0 1 0 3-3v-9M17.5 18.5a3 3 0 1 0 3-3v-4.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
     id: "shop",
     label: "Shop",
     href: shopPath,
@@ -45,6 +33,18 @@ const navItems = [
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <circle cx="12" cy="12" r="8.25" stroke="currentColor" strokeWidth="1.6" />
         <circle cx="12" cy="12" r="3" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    id: "listening-room",
+    label: "Listening Room",
+    href: "/blogs/blog-grid",
+    match: (pathname: string) => pathname.startsWith("/blogs"),
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 18.5V6.75a1.75 1.75 0 0 1 2.5-1.58l9 4.25A1.75 1.75 0 0 1 17.5 11v7.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M5 18.5a3 3 0 1 0 3-3v-9M17.5 18.5a3 3 0 1 0 3-3v-4.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -67,7 +67,7 @@ const MobileBottomNav = () => {
             <li key={item.id}>
               <Link
                 href={item.href}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium ${
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-medium ${
                   active ? "text-brand-rust" : "text-brand-ink/65"
                 }`}
               >
@@ -82,7 +82,7 @@ const MobileBottomNav = () => {
           <button
             type="button"
             onClick={openCartModal}
-            className="relative flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium text-brand-ink/65"
+            className="relative flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 text-xs font-medium text-brand-ink/65"
             aria-label={`Cart, ${cartCount} items`}
           >
             <span className="relative">

@@ -14,6 +14,7 @@ export type CatalogCategory = {
 export type CatalogProductSummary = {
   slug: string;
   title: string;
+  brand: string | null;
   priceMinor: number;
   compareAtMinor: number | null;
   currency: string;
@@ -54,6 +55,7 @@ export type CatalogSort = "newest" | "price_asc" | "price_desc";
 export type CatalogListParams = {
   search?: string;
   category?: string;
+  brand?: string;
   featured?: boolean;
   minPriceMinor?: number;
   maxPriceMinor?: number;

@@ -45,6 +45,7 @@ export async function fetchProducts(
     buildUrl("/products", {
       search: params.search,
       category: params.category,
+      brand: params.brand,
       featured:
         params.featured === undefined ? undefined : String(params.featured),
       minPriceMinor: params.minPriceMinor,

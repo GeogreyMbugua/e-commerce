@@ -412,7 +412,7 @@ const MyAccount = () => {
                           fill=""
                         />
                       </svg>
-                      Name: James Septimus
+                      Name: 254Vintage Audio
                     </p>
 
                     <p className="flex items-center gap-2.5 text-custom-sm">
@@ -460,7 +460,7 @@ const MyAccount = () => {
                           fill=""
                         />
                       </svg>
-                      Phone: 1234 567890
+                      Phone: +254 722 528 523
                     </p>
 
                     <p className="flex gap-2.5 text-custom-sm">
@@ -486,7 +486,7 @@ const MyAccount = () => {
                           </clipPath>
                         </defs>
                       </svg>
-                      Address: 7398 Smoke Ranch RoadLas Vegas, Nevada 89128
+                      Address: Wambugu Grove, Parklands, Nairobi
                     </p>
                   </div>
                 </div>
@@ -544,7 +544,7 @@ const MyAccount = () => {
                           fill=""
                         />
                       </svg>
-                      Name: James Septimus
+                      Name: 254Vintage Audio
                     </p>
 
                     <p className="flex items-center gap-2.5 text-custom-sm">
@@ -592,7 +592,7 @@ const MyAccount = () => {
                           fill=""
                         />
                       </svg>
-                      Phone: 1234 567890
+                      Phone: +254 722 528 523
                     </p>
 
                     <p className="flex gap-2.5 text-custom-sm">
@@ -618,7 +618,7 @@ const MyAccount = () => {
                           </clipPath>
                         </defs>
                       </svg>
-                      Address: 7398 Smoke Ranch RoadLas Vegas, Nevada 89128
+                      Address: Wambugu Grove, Parklands, Nairobi
                     </p>
                   </div>
                 </div>

@@ -40,6 +40,7 @@ export const toViewProduct = (
     conditionGrade: product.conditionGrade,
     categorySlug: product.category.slug,
     categoryName: product.category.name,
+    brand: "brand" in product ? product.brand : null,
     imgs: {
       thumbnails: images.map((image) => image.url),
       previews: images.map((image) => image.url),

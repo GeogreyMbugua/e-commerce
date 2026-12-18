@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const listProductsQuerySchema = z.object({
   search: z.string().trim().min(1).optional(),
   category: z.string().trim().min(1).optional(),
+  brand: z.string().trim().min(1).optional(),
   featured: z.preprocess((value) => {
     if (value === undefined || value === '') {
       return undefined;

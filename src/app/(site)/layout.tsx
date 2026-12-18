@@ -19,6 +19,7 @@ import ScrollToTop from "@/components/Common/ScrollToTop";
 import PreLoader from "@/components/Common/PreLoader";
 import CartHydrator from "@/components/Cart/CartHydrator";
 import MobileBottomNav from "@/components/Store/MobileBottomNav";
+import WhatsAppButton from "@/components/Common/WhatsAppButton";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -71,6 +72,7 @@ export default function RootLayout({
                           <CartSidebarModal />
                           <PreviewSliderModal />
                           <MobileBottomNav />
+                          <WhatsAppButton />
                         </>
                       )}
                     </PreviewSliderProvider>

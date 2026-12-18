@@ -17,13 +17,13 @@ const Newsletter = () => {
 
           <div className="relative flex flex-col gap-8 px-4 py-11 sm:px-7.5 xl:flex-row xl:items-center xl:justify-between xl:pl-12.5 xl:pr-14">
             <div className="max-w-[491px] w-full">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand-gold">
+              <p className="mb-3 type-label text-brand-gold">
                 The Listening Room
               </p>
-              <h2 className="mb-3 max-w-[430px] text-lg font-bold text-white sm:text-xl xl:text-heading-4">
+              <h2 className="type-subsection mb-3 max-w-[430px] text-white">
                 Stay tuned to the world of vintage audio
               </h2>
-              <p className="max-w-[440px] text-white/80">
+              <p className="type-supporting max-w-[440px] text-white/85">
                 Join our list for new arrivals, carefully selected classics,
                 restoration stories, and occasional offers.
               </p>

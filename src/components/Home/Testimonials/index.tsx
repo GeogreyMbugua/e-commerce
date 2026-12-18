@@ -40,7 +40,7 @@ const Testimonials = () => {
                   />
                   Testimonials
                 </span>
-                <h2 className="text-xl font-semibold text-brand-ink xl:text-heading-5">
+                <h2 className="type-section text-brand-ink">
                   Listener Feedback
                 </h2>
               </div>

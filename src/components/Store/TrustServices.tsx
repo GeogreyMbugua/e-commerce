@@ -20,10 +20,10 @@ const TrustServices = () => {
         <div className="grid gap-6 border-t border-brand-ink/10 pt-8 sm:grid-cols-3 sm:gap-8">
           {services.map((service) => (
             <div key={service.title}>
-              <h3 className="mb-1 text-sm font-semibold text-brand-ink">
+              <h3 className="type-subsection mb-1 text-brand-ink">
                 {service.title}
               </h3>
-              <p className="text-xs leading-relaxed text-brand-ink/65 sm:text-sm">
+              <p className="type-supporting text-brand-ink/75">
                 {service.copy}
               </p>
             </div>

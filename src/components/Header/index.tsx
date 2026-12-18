@@ -11,6 +11,8 @@ import Image from "@/components/Common/BrandedImage";
 import { adminProductsPath, myAccountPath, shopPath, signInPath } from "@/lib/routes";
 import { formatProductPrice } from "@/lib/product-display";
 import { useAuth } from "@/providers/AuthProvider";
+import { useCatalogCategories } from "@/hooks/useCatalogCategories";
+import { fetchProducts } from "@/lib/catalog";
 
 const Header = () => {
   const router = useRouter();
@@ -20,9 +22,15 @@ const Header = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
+  const [openDesktopMenu, setOpenDesktopMenu] = useState<"category" | "brand" | null>(null);
+  const [brands, setBrands] = useState<string[]>([]);
+  const { categories } = useCatalogCategories();
   const { openCartModal } = useCartModalContext();
   const cartCount = useAppSelector(selectCartItemCount);
   const totalPrice = useAppSelector(selectTotalPrice);
+  const wishlistCount = useAppSelector(
+    (state) => state.wishlistReducer.items.length,
+  );
   const isShopPage = pathname === shopPath;
 
   const openShopControls = () => {
@@ -80,6 +88,31 @@ const Header = () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [navigationOpen]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchProducts({ limit: 50, sort: "newest" })
+      .then((response) => {
+        if (!cancelled) {
+          const uniqueBrands = Array.from(
+            new Set(
+              response.data
+                .map((product) => product.brand?.trim())
+                .filter((brand): brand is string => Boolean(brand)),
+            ),
+          );
+          setBrands(uniqueBrands);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setBrands([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -141,6 +174,19 @@ const Header = () => {
         stickyMenu ? "shadow-sm" : ""
       }`}
     >
+      <div className="hidden h-8 bg-brand-blue text-white lg:block">
+        <div className="mx-auto flex h-full w-full max-w-[1360px] items-center justify-between px-6 xl:px-0">
+          <p className="text-label font-medium tracking-wide">
+            Carefully selected vintage audio
+          </p>
+          <p className="text-[11px] font-medium tracking-wide">
+            Contact us
+            <span className="mx-3 opacity-50" aria-hidden="true">|</span>
+            Shipping information
+          </p>
+        </div>
+      </div>
+
       <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-7.5 xl:px-0">
         {/* Mobile compact bar */}
         <div className="flex items-center justify-between gap-3 py-3 lg:hidden">
@@ -157,6 +203,20 @@ const Header = () => {
           </Link>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/wishlist"
+              className="relative flex h-10 w-10 items-center justify-center border border-brand-ink/10 bg-white text-brand-rust"
+              aria-label={`Open wishlist, ${wishlistCount} items`}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {wishlistCount > 0 ? (
+                <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-semibold text-brand-ink">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              ) : null}
+            </Link>
             <button
               type="button"
               onClick={openCartModal}
@@ -221,39 +281,27 @@ const Header = () => {
         </div>
 
         {/* Desktop header */}
-        <div className="hidden items-center gap-6 py-3.5 lg:flex xl:gap-8">
+        <div className="hidden h-[104px] items-center gap-7 lg:flex xl:gap-9">
           <Link href="/home" className="flex shrink-0 items-center self-center">
             <Image
               src="/images/logo/vintage-one.png"
               alt="AudioVintage"
               width={552}
               height={402}
-              className="h-[96px] w-auto object-contain"
+              className="h-[82px] w-auto object-contain"
               priority
             />
           </Link>
 
-          <nav aria-label="Primary" className="hidden self-center xl:block">
-            <ul className="flex items-center gap-6">
-              {menuData.map((menuItem) => (
-                <li key={menuItem.id}>
-                  <Link
-                    href={menuItem.path}
-                    className="text-sm font-medium text-brand-ink transition-colors hover:text-brand-rust"
-                  >
-                    {menuItem.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
           <div className="flex min-w-0 flex-1 items-center gap-2 self-center">
-            <SearchForm id="desktop-search" className="min-w-0 flex-1" placeholder="Search the shop..." />
-            <ShopControlButtons />
+            <SearchForm
+              id="desktop-search"
+              className="mx-auto min-w-0 w-full max-w-[620px]"
+              placeholder="What are you looking for?"
+            />
           </div>
 
-          <div className="flex shrink-0 items-center gap-4 self-center">
+          <div className="flex shrink-0 items-center gap-5 self-center">
             {isAdmin ? (
               <Link
                 href={adminProductsPath}
@@ -264,14 +312,32 @@ const Header = () => {
             ) : null}
             <Link
               href={isAuthenticated ? myAccountPath : signInPath}
-              className="hidden text-sm font-medium text-brand-ink transition-colors hover:text-brand-rust xl:inline"
+              className="hidden items-center gap-2 text-sm font-medium text-brand-ink transition-colors hover:text-brand-rust xl:flex"
             >
-              {isAuthenticated ? "Account" : "Sign in"}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.25" stroke="currentColor" strokeWidth="1.6" />
+                <path d="M5.5 20a6.5 6.5 0 0 1 13 0" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+              <span>{isAuthenticated ? "Account" : "Sign in"}</span>
+            </Link>
+            <Link
+              href="/wishlist"
+              className="relative inline-flex h-10 w-10 items-center justify-center text-brand-ink transition-colors hover:text-brand-rust"
+              aria-label={`Open wishlist, ${wishlistCount} items`}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {wishlistCount > 0 ? (
+                <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-semibold text-brand-ink">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              ) : null}
             </Link>
             <button
               type="button"
               onClick={openCartModal}
-              className="inline-flex items-center gap-2 border border-brand-ink/10 bg-white px-3 py-2 text-sm font-medium text-brand-ink transition-colors hover:border-brand-rust/40"
+              className="inline-flex items-center gap-2 text-sm font-medium text-brand-ink transition-colors hover:text-brand-rust"
               aria-label={`Open cart, ${cartCount} items`}
             >
               <span className="relative">
@@ -296,31 +362,139 @@ const Header = () => {
               <span className="hidden xl:inline">{formatProductPrice(totalPrice)}</span>
             </button>
 
-            <button
-              type="button"
-              aria-label="Open menu"
-              aria-expanded={navigationOpen}
-              aria-controls="site-navigation"
-              className="xl:hidden"
-              onClick={() => setNavigationOpen((open) => !open)}
-            >
-              <svg width="22" height="22" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <path
-                  d="M3 5h12M3 9h12M3 13h12"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
           </div>
         </div>
+
+        <nav
+          aria-label="Primary"
+          className="relative hidden h-12 items-center border-t border-brand-ink/10 lg:flex"
+          onMouseLeave={() => setOpenDesktopMenu(null)}
+        >
+          <ul className="flex h-full items-center gap-8">
+            <li className="relative h-full">
+              <button
+                type="button"
+                onMouseEnter={() => setOpenDesktopMenu("category")}
+                onClick={() =>
+                  setOpenDesktopMenu((current) =>
+                    current === "category" ? null : "category",
+                  )
+                }
+                aria-expanded={openDesktopMenu === "category"}
+                className="flex h-full items-center gap-2 text-sm font-semibold text-brand-ink transition-colors hover:text-brand-rust"
+              >
+                Shop by Category
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </li>
+            <li className="relative h-full">
+              <button
+                type="button"
+                onMouseEnter={() => setOpenDesktopMenu("brand")}
+                onClick={() =>
+                  setOpenDesktopMenu((current) =>
+                    current === "brand" ? null : "brand",
+                  )
+                }
+                aria-expanded={openDesktopMenu === "brand"}
+                className="flex h-full items-center gap-2 text-sm font-medium text-brand-ink transition-colors hover:text-brand-rust"
+              >
+                Shop by Brand
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="m3 4.5 3 3 3-3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </li>
+            <li className="h-full">
+              <Link
+                href="/blogs/blog-grid"
+                className="flex h-full items-center text-sm font-medium text-brand-ink transition-colors hover:text-brand-rust"
+              >
+                Listening Room
+              </Link>
+            </li>
+            <li className="h-full">
+              <Link
+                href="/contact"
+                className="flex h-full items-center text-sm font-medium text-brand-ink transition-colors hover:text-brand-rust"
+              >
+                Contact Us
+              </Link>
+            </li>
+          </ul>
+          {openDesktopMenu === "category" ? (
+            <div className="absolute left-0 top-full z-50 w-[520px] border border-brand-ink/10 bg-white p-5 shadow-xl">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-sm font-semibold text-brand-ink">Shop by Category</p>
+                <Link
+                  href="/shop-with-sidebar"
+                  onClick={() => setOpenDesktopMenu(null)}
+                  className="text-xs font-medium text-brand-rust"
+                >
+                  View all
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                {categories.map((category) => (
+                  <Link
+                    key={category.slug}
+                    href={`/shop-with-sidebar?category=${encodeURIComponent(category.slug)}`}
+                    onClick={() => setOpenDesktopMenu(null)}
+                    className="flex items-center justify-between border-b border-brand-ink/8 py-2.5 text-sm text-brand-ink hover:text-brand-rust"
+                  >
+                    <span>{category.name}</span>
+                    <span className="text-xs text-brand-ink/45">{category.productCount}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {openDesktopMenu === "brand" ? (
+            <div className="absolute left-[145px] top-full z-50 w-[300px] border border-brand-ink/10 bg-white p-5 shadow-xl">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-sm font-semibold text-brand-ink">Shop by Brand</p>
+                <Link
+                  href="/shop-with-sidebar"
+                  onClick={() => setOpenDesktopMenu(null)}
+                  className="text-xs font-medium text-brand-rust"
+                >
+                  View all
+                </Link>
+              </div>
+              <div className="flex flex-col">
+                {brands.length ? (
+                  brands.map((brand) => (
+                    <Link
+                      key={brand}
+                      href={`/shop-with-sidebar?brand=${encodeURIComponent(brand)}`}
+                      onClick={() => setOpenDesktopMenu(null)}
+                      className="border-b border-brand-ink/8 py-2.5 text-sm text-brand-ink hover:text-brand-rust"
+                    >
+                      {brand}
+                    </Link>
+                  ))
+                ) : (
+                  <p className="text-sm text-brand-ink/55">No brands available</p>
+                )}
+              </div>
+            </div>
+          ) : null}
+          <Link
+            href="/shop-with-sidebar"
+            className="ml-auto border border-brand-rust/30 px-4 py-2 text-sm font-semibold text-brand-rust transition-colors hover:bg-brand-rust hover:text-white"
+          >
+            Sell your gear
+          </Link>
+        </nav>
       </div>
 
       {/* Collapsible nav for tablet/mobile */}
       <div
         id="site-navigation"
-        className={`fixed inset-0 top-[104px] z-40 xl:hidden lg:top-[73px] ${
+        className={`fixed inset-0 top-[104px] z-40 lg:hidden ${
           navigationOpen ? "pointer-events-auto visible" : "pointer-events-none invisible"
         }`}
       >
@@ -382,20 +556,6 @@ const Header = () => {
         </nav>
       </div>
 
-      {/* Desktop secondary nav strip for lg without xl */}
-      <div className="hidden border-t border-brand-ink/10 lg:block xl:hidden">
-        <div className="mx-auto flex max-w-[1360px] items-center gap-6 px-4 py-2.5 sm:px-7.5">
-          {menuData.map((menuItem) => (
-            <Link
-              key={menuItem.id}
-              href={menuItem.path}
-              className="text-sm font-medium text-brand-ink hover:text-brand-rust"
-            >
-              {menuItem.title}
-            </Link>
-          ))}
-        </div>
-      </div>
     </header>
   );
 };

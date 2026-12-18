@@ -13,7 +13,7 @@ type ShopCatalogResultsProps = {
 };
 
 const ProductGridSkeleton = () => (
-  <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-3">
+  <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4">
     {Array.from({ length: 6 }).map((_, index) => (
       <div key={index} className="animate-pulse">
         <div className="mb-2 aspect-square bg-brand-ink/8" />
@@ -30,7 +30,7 @@ const ShopCatalogResults = ({
   productStyle,
   loading,
   error,
-  gridClassName = "grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-3",
+  gridClassName = "grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-3 xl:grid-cols-4",
 }: ShopCatalogResultsProps) => {
   if (loading) {
     return <ProductGridSkeleton />;
